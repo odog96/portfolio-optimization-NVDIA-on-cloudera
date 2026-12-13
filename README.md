@@ -31,7 +31,7 @@ scenarios on the GPU with NVIDIA cuML, and solves the portfolio on the GPU
 with NVIDIA cuOpt. The optimization that takes a CPU solver tens of seconds
 finishes in under a second, which makes frequent rebalancing and what-if
 analysis practical. Everything deploys as a single Cloudera AI AMP, from
-data download to a running Streamlit application.
+data download to a running web application.
 
 ## Demo
 
@@ -75,7 +75,7 @@ This blueprint shows how to:
 - **Backtesting and rebalancing:** Sharpe ratio, Sortino ratio and maximum
   drawdown against benchmark portfolios, plus rolling rebalancing triggered
   by drift from the target weights, a loss threshold or a drawdown limit.
-- **Interactive demo:** a Streamlit application that compares GPU and CPU
+- **Interactive demo:** a web application that compares GPU and CPU
   rebalancing live. A toggle switches the backtest from historical
   estimates to forecasts from the bundled models, retrained every 3 months
   on past data only, to show where a customer's own model plugs in.
@@ -151,7 +151,7 @@ covers the forecasting models.
 | LightGBM | Expected daily return per stock |
 | `arch` (GARCH) | Volatility forecast per stock |
 | CVXPY | Optimization modelling layer that hands the problem to cuOpt |
-| Streamlit | Interactive rebalancing application |
+| FastAPI and a TypeScript page (Apache ECharts) | Interactive rebalancing application |
 
 **How the forecasts reach the optimizer.** The optimizer minimizes
 `λ × CVaR − expected return`. The return forecast sets the expected-return
@@ -184,7 +184,7 @@ models; the optimizer only needs a return and a volatility per stock.
 | `src/forecasting/` | Forecasting layer: LightGBM returns, GARCH volatility, scenario rescaling, endpoint client |
 | `scripts/` | AMP setup tasks, model training, registration and deployment, and the end-to-end forecast run |
 | `notebooks/` | Worked examples |
-| `demo/` | Streamlit rebalancing application |
+| `demo/` | Rebalancing web application: Python server, TypeScript page source and the built page |
 | `tests/` | Unit and GPU benchmark tests |
 | `assets/` | Architecture diagram |
 | `docs/` | Design decisions and NVIDIA's original README |
@@ -232,7 +232,7 @@ The Validate GPU Pipeline job requests one when you run it.
   scenarios use a whitened KDE.
 - [NVIDIA's original README](docs/NVIDIA_README.md): the underlying package,
   local Docker and `uv` installation, detailed system requirements.
-- [Streamlit application](demo/README_streamlit.md)
+- [Rebalancing web application](demo/README.md)
 - [Change log](CHANGELOG.md)
 - [NVIDIA cuOpt documentation](https://docs.nvidia.com/cuopt/)
 - [Cloudera AI documentation](https://docs.cloudera.com/machine-learning/cloud/index.html)

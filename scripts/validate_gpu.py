@@ -53,7 +53,7 @@ opt = CVaR(
     cvar_params=CvarParameters(w_min=0.0, w_max=0.5, confidence=0.95),
     api_settings=ApiSettings(api="cvxpy"),
 )
-# Solve the way the Streamlit app does: through CVXPY with cuOpt's PDLP method
+# Solve the way the demo app does: through CVXPY with cuOpt's PDLP method
 # pinned. cuOpt's default (concurrent) method segfaulted intermittently in the
 # app (2026-10-13).
 result, portfolio = opt.solve_optimization_problem(

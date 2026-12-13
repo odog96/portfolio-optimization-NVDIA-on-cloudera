@@ -156,6 +156,10 @@ Explore the example notebooks in the [`notebooks/`](../notebooks/) directory:
 
 ### Streamlit GTC Demo
 
+> **This fork:** the Streamlit app below was replaced by a web app with the same
+> features. See [`demo/README.md`](../demo/README.md) to run it. The rest of this
+> section is NVIDIA's original text.
+
 The Streamlit demo from the GTC branch is available under [`demo/`](../demo/) as a dynamic rebalancing app.
 
 If you are using the PyTorch Docker container above, make sure it was started with `-p 8501:8501`. Streamlit must bind to `0.0.0.0` inside the container so the published Docker port can receive browser traffic.
@@ -172,7 +176,7 @@ For a remote GPU host, also forward port `8501` from your laptop to the host run
 ssh -L 8501:localhost:8501 <user>@<remote-host>
 ```
 
-See [`demo/README_streamlit.md`](../demo/README_streamlit.md) for focused deployment instructions.
+NVIDIA's focused deployment instructions were in `demo/README_streamlit.md`, now replaced by [`demo/README.md`](../demo/README.md).
 
 ### Deploy on Brev
 Deploy using [Brev launchable](https://brev.nvidia.com/launchable/deploy?launchableID=env-360InRZzyHqDnJYQKIxaSggF8xI): start an instance on Brev.nvidia.com and follow the instructions in the notebooks.

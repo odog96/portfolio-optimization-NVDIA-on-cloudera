@@ -3,7 +3,7 @@ description: >-
   GPU-accelerated portfolio optimization powered by NVIDIA cuOpt.
   Supports Mean-CVaR and Mean-Variance (Markowitz) optimization with
   backtesting and dynamic rebalancing. Includes Jupyter notebooks and
-  an interactive Streamlit demo.
+  an interactive web demo.
 author: "Cloudera"
 specification_version: 1.0
 prototype_version: 1.0
@@ -95,8 +95,8 @@ tasks:
   - type: start_application
     name: Portfolio Rebalancing Demo
     subdomain: portfolio-opt
-    script: scripts/launch_streamlit.py
-    short_summary: Start the interactive Streamlit rebalancing demo
+    script: scripts/launch_app.py
+    short_summary: Start the interactive rebalancing demo
     long_summary: >-
       Launches the GPU vs CPU rebalancing comparison app. Requires a GPU
       session. The app downloads data on first run if not already present.

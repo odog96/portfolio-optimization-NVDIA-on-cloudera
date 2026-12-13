@@ -3,7 +3,7 @@
 Decisions made when wiring the forecasting models (LightGBM expected returns,
 GARCH volatility) into the Mean-CVaR optimizer, and why. Sections 1 to 4
 apply to `scripts/run_forecast_optimization.py`; section 5 covers the
-forecast mode of the Streamlit rebalancing app.
+forecast mode of the rebalancing web app.
 
 ## 1. Risk aversion (λ) is scaled from historical data, not from the forecasts
 
@@ -140,7 +140,7 @@ riskier.
 
 The package's KDE (`fit_type="kde"`) smooths by adding random noise of a
 fixed size, `bandwidth`, to each stock independently. The package default,
-used in all its notebooks and the Streamlit demo, is 0.01 — i.e. 1% daily
+used in all its notebooks and the original demo app, is 0.01 — i.e. 1% daily
 noise, comparable to the stocks' own daily volatility (1–5%). The result
 does not match history:
 
@@ -199,7 +199,7 @@ Where it is switched on in this repo:
 | Where | How to choose |
 |---|---|
 | `scripts/run_forecast_optimization.py` | `--scenario-generator {whitened-kde,kde} --kde-bandwidth X` |
-| Streamlit app (`demo/rebalancing_streamlit_app.py`) | sidebar: "Scenario Generator" and "KDE Bandwidth" |
+| Rebalancing web app (`demo/`) | sidebar, Risk and scenarios: "Generator" and "Bandwidth" |
 | Notebooks `cvar_basic`, `efficient_frontier`, `rebalancing_strategies`, `launchable` | the `KDESettings(...)` line in each scenario-settings cell (commented with the original setting) |
 
 | Option | Default bandwidth | Bandwidth units |
@@ -232,7 +232,7 @@ production deployment should supply a stronger return model.
 
 ## 5. Forecast mode in the rebalancing app
 
-The Streamlit app (`demo/rebalancing_streamlit_app.py`) replays a past
+The rebalancing web app (`demo/`) replays a past
 period and re-optimizes along the way. By default it uses historical
 averages, NVIDIA's original behaviour. A toggle switches on forecast mode,
 which feeds the bundled LightGBM and GARCH models into every optimization.

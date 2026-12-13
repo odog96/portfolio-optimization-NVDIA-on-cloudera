@@ -90,7 +90,7 @@
   <!-- Row 3: consumers -->
   <text x="40" y="484" class="h" style="font-size:13px;fill:#1f5aa6">3. Use the portfolio</text>
   <rect x="40" y="496" width="320" height="96" class="cld"/>
-  <text x="200" y="528" class="t">Streamlit rebalancing app</text>
+  <text x="200" y="528" class="t">Rebalancing web app</text>
   <text x="200" y="548" class="s">Cloudera AI Application (GPU):</text>
   <text x="200" y="564" class="s">rolling rebalancing on historical</text>
   <text x="200" y="580" class="s">scenarios; GPU vs CPU timing</text>

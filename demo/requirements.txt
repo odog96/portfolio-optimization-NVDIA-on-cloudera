@@ -1,3 +1,4 @@
-streamlit==1.58.0
-plotly==6.8.0
-squarify==0.4.4
+# Web server for the rebalancing demo (demo/server). The page itself is
+# prebuilt in demo/static; building it needs Node.js (see demo/README.md).
+fastapi==0.122.0
+uvicorn==0.38.0

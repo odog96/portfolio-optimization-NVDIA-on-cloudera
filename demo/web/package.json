@@ -1,0 +1,19 @@
+{
+  "name": "rebalancing-demo-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Page for the GPU-vs-CPU rebalancing demo. Built into ../static, which is committed.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "echarts": "6.1.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}

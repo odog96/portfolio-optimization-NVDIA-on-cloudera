@@ -3,6 +3,50 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — rebalancing demo rebuilt as a web app
+
+The Streamlit demo is replaced by a FastAPI server and a TypeScript page,
+with the same features. Guide: `demo/README.md`.
+
+- **Server** (`demo/server/`): JSON API plus the built page. Each side of the
+  GPU-vs-CPU race still runs in its own spawned process, as before; its
+  rebalancing loop moved unchanged in behaviour from the Streamlit file to
+  `worker.py`, now sending a JSON-safe `periods` list instead of a pandas
+  `to_dict()` with Timestamp keys. The browser reads progress by long polling
+  (`/api/runs/{id}/events?after=N`), so it works behind any proxy. One race at
+  a time: a new one stops the previous one. Reloading the page reattaches to
+  the latest race. A Stop button cancels a race.
+- **Page** (`demo/web/`, built into the committed `demo/static/`): vanilla
+  TypeScript, HTML and CSS bundled by Vite, charts by Apache ECharts. The
+  browser draws every chart, instead of the server rendering matplotlib PNGs
+  every period. Same settings, tabs, live race, holdings map, results table
+  and `?mask=false`. Changes: one shared x and y scale for the two sides; the
+  holdings map's colors mean long / short / cash (it ranked longs by a green
+  gradient before) and the holdings table gives every value as text; form
+  defaults and limits come from the server's `RunRequest`, in one place; the
+  risk aversion slider steps by 0.1 (it stepped by 1.2); help text on every
+  setting; Advanced settings keep their values when collapsed and are marked
+  "changed".
+- **Launch**: `scripts/launch_app.py` replaces `scripts/launch_streamlit.py`
+  (same idle shutdown; the server touches the heartbeat on each API call and
+  the page reports user input). The AMP's `start_application` task points at
+  it. An Application created before this change still runs the deleted
+  launcher: `python scripts/deploy_app.py` repoints and restarts it.
+- `demo/requirements.txt` is now FastAPI and uvicorn (Streamlit, Plotly and
+  squarify are gone). Building the page needs Node.js; running it does not.
+- `DEMO_SIMULATE=1` runs made-up races without a solver, for page work on a
+  machine without a GPU; the page shows a "Simulated data" banner then.
+- Tests: `tests/test_demo_server.py` (simulation mode, no GPU): config,
+  preview math, validation, path safety, a full race, cancel, one race at a
+  time, and a worker that dies without reporting.
+- Removed: `demo/rebalancing_streamlit_app.py` (including the unused
+  `create_rebalancing_progressive`), `demo/app_parameters.py`,
+  `.streamlit/config.toml`. `demo/README_streamlit.md` became
+  `demo/README.md`. The benchmark image was renamed
+  `benchmark_b200_cuopt_vs_cpu.png` (no spaces). The architecture diagram
+  says "Rebalancing web app".
+- `demo/static/` is excluded from the pre-commit hooks (generated files).
+
 ## 2026-10-17 — branch `cai-forecasting`
 
 Scenario fidelity fix for the package KDE, and forecasts wired into both

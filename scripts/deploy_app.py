@@ -1,9 +1,9 @@
-"""Deploy the Streamlit rebalancing demo as a Cloudera AI Application.
+"""Deploy the rebalancing demo web app as a Cloudera AI Application.
 
 Equivalent to the `start_application` task in .project-metadata.yaml, driven
 through cmlapi so it can be run from a session.
 
-The app needs a GPU: demo/rebalancing_streamlit_app.py solves on cuOpt, and
+The app needs a GPU: demo/server/worker.py solves on cuOpt, and
 this repo has no CPU solver fallback. Defaults therefore request a CUDA
 runtime, 1 GPU, and the workspace's GPU resource group.
 
@@ -24,7 +24,7 @@ from cmlapi.rest import ApiException
 
 APP_NAME = os.environ.get("APP_NAME", "Portfolio Rebalancing Demo")
 SUBDOMAIN = os.environ.get("APP_SUBDOMAIN", "portfolio-opt")
-SCRIPT = "scripts/launch_streamlit.py"
+SCRIPT = "scripts/launch_app.py"
 
 
 def parse_args():
@@ -92,6 +92,13 @@ def main():
         existing = None
 
     if existing:
+        if existing.script != SCRIPT:
+            # Applications created before the web app replaced Streamlit run
+            # scripts/launch_streamlit.py, which no longer exists.
+            print(f"Application '{APP_NAME}' runs {existing.script}; pointing it at {SCRIPT}.")
+            client.update_application(
+                cmlapi.Application(script=SCRIPT), project_id, existing.id
+            )
         print(f"Application '{APP_NAME}' already exists ({existing.id}), "
               f"status {existing.status}. Restarting to pick up code changes.")
         client.restart_application(project_id, existing.id)
@@ -109,7 +116,7 @@ def main():
             project_id=project_id,
             name=APP_NAME,
             subdomain=SUBDOMAIN,
-            description="GPU vs CPU portfolio rebalancing comparison (Streamlit).",
+            description="GPU vs CPU portfolio rebalancing comparison.",
             script=SCRIPT,
             cpu=args.cpu,
             memory=args.memory,
@@ -146,8 +153,8 @@ def main():
     url = f"https://{SUBDOMAIN}.{os.environ['CDSW_DOMAIN']}"
     print(f"\n=== {app.status} ===")
     print(f"  {url}")
-    print("\nFirst load installs streamlit/plotly/squarify and may download price")
-    print("data, so give it a minute before the page responds.")
+    print("\nThe first start installs fastapi and uvicorn, so give it a minute")
+    print("before the page responds.")
 
 
 if __name__ == "__main__":

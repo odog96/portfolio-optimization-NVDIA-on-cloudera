@@ -6,7 +6,8 @@ exclude: |
   (?x)^(
     skills/.*/skill\.oms\.sig|
     skills/.*/skill-card\.md|
-    skills/.*/BENCHMARK\.md
+    skills/.*/BENCHMARK\.md|
+    demo/static/.*
   )$
 
 repos:

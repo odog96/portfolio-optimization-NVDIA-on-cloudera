@@ -1,59 +1,90 @@
-# Portfolio Optimization Powered by NVIDIA cuOpt — Streamlit Rebalancing Demo
+# Rebalancing demo: GPU vs CPU, live
 
-Interactive web application for GPU-accelerated dynamic portfolio rebalancing using Mean-CVaR optimization.
+A web app that replays a rebalancing strategy over a past period twice, side by side:
+once with NVIDIA cuOpt on the GPU and once with a CPU solver (HiGHS or Clarabel).
+Each period it backtests the current portfolio, checks the trigger, and re-optimizes
+the Mean-CVaR portfolio when the trigger fires.
 
-## Application
+- Triggers: loss threshold, drift from the target weights, peak-to-trough decline, or buy and hold.
+- Live view per side: progress, solver and scenario-generation time, the portfolio value
+  against buy and hold, and a map of the current holdings.
+- Results: solver speedup, a table of every period, and the holdings on any date.
+- Forecast mode: the bundled LightGBM and GARCH models replace the historical estimates,
+  retrained every 3 months on earlier data only
+  ([design notes](../docs/forecasting_design_decisions.md#5-forecast-mode-in-the-rebalancing-app)).
+- Names are masked for presentations; add `?mask=false` to the URL to show dataset and
+  ticker names.
 
-### Rebalancing Strategies (`rebalancing_streamlit_app.py`)
+## Layout
 
-Dynamic portfolio rebalancing simulation with multiple trigger strategies.
+| Path | What it is |
+| --- | --- |
+| `server/app.py` | FastAPI server: JSON API and the built page |
+| `server/runs.py` | Starts each side of a race in its own process and relays its progress as events |
+| `server/worker.py` | The rebalancing loop and forecast training, run in those processes |
+| `server/datasets.py` | Dataset list and the Dataset tab preview (pandas only) |
+| `server/simulate.py` | Made-up races for working on the page without a GPU (`DEMO_SIMULATE=1`) |
+| `web/` | The page: TypeScript, HTML and CSS, bundled by Vite, charts by Apache ECharts |
+| `static/` | The built page. Committed, so the Cloudera AI runtime needs no Node.js |
+| `diagrams/` | Images on the Overview, Architecture and Benchmarks tabs |
 
-- Rebalancing triggers: loss threshold, drift from target, peak-to-trough decline, buy & hold
-- Progressive backtesting with real-time cumulative return plots
-- GPU vs CPU solver comparison with KDE timing breakdown
-- Advanced mode for technical parameters: windows, transaction costs, turnover, and CVaR limits
-- Masked dataset and solver names for conference presentations
+The browser reads a race's progress with long polling
+(`GET /api/runs/{id}/events?after=N`, which waits up to 20 s for new events), so it
+works the same behind any proxy. Reloading the page reattaches to the latest race.
+Starting a race stops the previous one: the Application has one GPU.
 
-## Quick Start
+## Run on Cloudera AI
 
-Use `uv` for the current project dependency set:
+The AMP starts it as the **Portfolio Rebalancing Demo** Application through
+`scripts/launch_app.py`, which installs `requirements.txt` and runs uvicorn on
+`CDSW_APP_PORT`. The Application stops itself after 60 minutes without use;
+set `IDLE_SHUTDOWN_MINUTES` to change this (`0` turns it off).
+
+To create or restart the Application from a session: `python scripts/deploy_app.py`.
+
+## Run locally
+
+From the repository root, with the package and a GPU extra installed:
 
 ```bash
-# From the repository root
-uv sync --extra cuda13        # or: uv sync --extra cuda12
+uv sync --extra cuda13            # or: uv sync --extra cuda12
 uv pip install -r demo/requirements.txt
-uv run python -c 'from portfolio_optimization.utils import download_data; download_data("data/stock_data", datasets=["sp500"])'
-uv run streamlit run demo/rebalancing_streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+uv run python -c 'from portfolio_optimization.utils import download_data; download_data("data/stock_data", datasets=["dow30"])'
+uv run uvicorn server.app:app --app-dir demo --host 0.0.0.0 --port 8090
 ```
 
-For a standard virtual environment:
+Open `http://localhost:8090`. On a remote GPU host, forward port 8090.
+
+## Change the page
+
+The page source is in `web/`. With Node.js 20 or later:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[cuda13]"       # or .[cuda12], or plain -e . for CPU-only setup
-pip install -r demo/requirements.txt
-python -c 'from portfolio_optimization.utils import download_data; download_data("data/stock_data", datasets=["sp500"])'
-streamlit run demo/rebalancing_streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+cd demo/web
+npm install
+npm run dev      # http://localhost:5173, reloads on save; API proxied to port 8090
+npm run build    # type-checks, then writes demo/static
 ```
 
-Open `http://localhost:8501` for local runs. On a remote GPU instance, forward or expose port `8501` according to your environment.
+Commit `demo/static` with the source change: it is what the Application serves.
 
-## Requirements
+To work on the page without a GPU, start the server with made-up races. The page shows
+a "Simulated data" banner in this mode:
 
-- Python 3.11+
-- Streamlit, Plotly, and Squarify from `demo/requirements.txt`
-- CVXPY and portfolio optimization dependencies from `pyproject.toml`
-- Optional: NVIDIA GPU + CUDA with the matching `cuda12` or `cuda13` extra for cuOpt acceleration
+```bash
+DEMO_SIMULATE=1 uvicorn server.app:app --app-dir demo --port 8090
+```
+
+The form's defaults and limits come from `RunRequest` in `server/app.py`; change them there.
 
 ## Troubleshooting
 
-**Import Errors**: Run `pip install -e .` or `uv sync` from the repository root so the `portfolio_optimization` package is registered.
+**"No price data found"**: run the AMP's Download Stock Data step, or the
+`download_data` command above, then reload the page.
 
-**Dataset Not Found**: Download a dataset before launching the app:
+**A side shows "Failed"**: hover over its message for the Python traceback; the
+Application log has it too. "The worker process exited unexpectedly" means the
+process died without reporting, usually from running out of memory or a crash in a
+GPU library.
 
-```bash
-uv run python -c 'from portfolio_optimization.utils import download_data; download_data("data/stock_data", datasets=["sp500"])'
-```
-
-**GPU Solver Unavailable**: The UI can still boot without a GPU, but the full GTC comparison needs cuOpt. Install the matching CUDA extra and run on an NVIDIA GPU instance.
+**"The page is not built"**: build `demo/web` as above.

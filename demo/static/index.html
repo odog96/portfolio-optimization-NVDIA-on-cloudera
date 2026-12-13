@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GPU Portfolio Rebalancing — NVIDIA cuOpt on Cloudera AI</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 13l4-5 3 3 6-8' fill='none' stroke='%2376b900' stroke-width='2'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-COuvQocY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-3Sgm5Mwb.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Portfolio rebalancing on GPUs</h1>
+        <p>Mean-CVaR backtests solved with NVIDIA cuOpt, compared live with a CPU solver</p>
+      </div>
+      <div class="devices" id="devices" aria-label="Hardware"></div>
+    </header>
+
+    <div class="banner" id="simulated-banner" hidden role="status">
+      <strong>Simulated data.</strong> The server runs with DEMO_SIMULATE=1: races are made up and no solver runs.
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Parameters">
+        <form id="run-form" novalidate>
+          <div class="sidebar-scroll">
+            <details class="group" open>
+              <summary>Data</summary>
+              <label class="field">
+                <span class="label">Dataset</span>
+                <select name="dataset" id="dataset"></select>
+              </label>
+              <div class="row-2">
+                <label class="field">
+                  <span class="label">Start</span>
+                  <input type="date" name="start_date" required />
+                </label>
+                <label class="field">
+                  <span class="label">End</span>
+                  <input type="date" name="end_date" required />
+                </label>
+              </div>
+              <label class="switch">
+                <input type="checkbox" name="use_forecasts" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="label">Use forecasts
+                  <button type="button" class="help" data-tip="Replace historical estimates with forecasts from the bundled LightGBM (returns) and GARCH (volatility) models. They are trained before the backtest starts and every 3 months after, each time on earlier data only. The bundled models stand in for your own and are not a source of excess returns.">?</button>
+                </span>
+              </label>
+              <p class="note warn" id="forecast-warning" hidden></p>
+            </details>
+
+            <details class="group" open>
+              <summary>Allocation</summary>
+              <div class="field">
+                <span class="label">Weight per asset
+                  <button type="button" class="help" data-tip="Weight bounds (w_min, w_max): the smallest and largest fraction of wealth in any one asset. Negative values allow short selling.">?</button>
+                  <output data-for="w_min,w_max" data-format="pair2"></output>
+                </span>
+                <div class="dual">
+                  <input type="range" name="w_min" step="0.05" aria-label="Minimum weight per asset" />
+                  <input type="range" name="w_max" step="0.05" aria-label="Maximum weight per asset" />
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">Cash
+                  <button type="button" class="help" data-tip="Cash bounds (c_min, c_max): the smallest and largest fraction of the portfolio held in cash.">?</button>
+                  <output data-for="c_min,c_max" data-format="pair2"></output>
+                </span>
+                <div class="dual">
+                  <input type="range" name="c_min" step="0.05" aria-label="Minimum cash" />
+                  <input type="range" name="c_max" step="0.05" aria-label="Maximum cash" />
+                </div>
+              </div>
+              <label class="field">
+                <span class="label">Max leverage
+                  <button type="button" class="help" data-tip="Leverage limit (L_tar): upper bound on the sum of absolute position sizes. 1.0 is fully funded; above 1 is leveraged.">?</button>
+                  <output data-for="L_tar" data-format="x1"></output>
+                </span>
+                <input type="range" name="L_tar" step="0.1" />
+              </label>
+              <label class="check">
+                <input type="checkbox" data-toggle="cardinality" />
+                <span>Limit the number of holdings
+                  <button type="button" class="help" data-tip="Cardinality constraint: at most this many assets with a non-zero weight. Makes the problem a mixed-integer program, which solves much more slowly.">?</button>
+                </span>
+              </label>
+              <label class="field indent" data-when="cardinality">
+                <span class="label">Max holdings <output data-for="cardinality" data-format="int"></output></span>
+                <input type="range" name="cardinality" min="5" max="50" step="1" value="15" data-local-limits />
+              </label>
+            </details>
+
+            <details class="group" open>
+              <summary>Risk and scenarios</summary>
+              <label class="field">
+                <span class="label">Risk aversion
+                  <button type="button" class="help" data-tip="Risk aversion (λ): how much expected return one unit of CVaR must pay for. Higher values give more defensive portfolios.">?</button>
+                  <output data-for="risk_aversion" data-format="dec1"></output>
+                </span>
+                <input type="range" name="risk_aversion" step="0.1" />
+              </label>
+              <label class="field">
+                <span class="label">Tail-risk confidence
+                  <button type="button" class="help" data-tip="CVaR confidence level (α). 0.95 measures the average loss over the worst 5% of scenarios.">?</button>
+                  <output data-for="confidence" data-format="dec2"></output>
+                </span>
+                <input type="range" name="confidence" step="0.01" />
+              </label>
+              <label class="field">
+                <span class="label">Scenarios
+                  <button type="button" class="help" data-tip="Number of simulated return scenarios the CVaR is measured on. Each one adds a variable and a constraint to the linear program.">?</button>
+                  <output data-for="num_scen" data-format="int"></output>
+                </span>
+                <input type="range" name="num_scen" step="1000" />
+              </label>
+              <div class="row-2">
+                <label class="field">
+                  <span class="label">Generator
+                    <button type="button" class="help" data-tip="Whitened KDE keeps the historical correlation between stocks; its bandwidth is in standard deviations (default 0.3). Standard KDE is the package default: it adds independent noise to each stock, which inflates volatility and weakens correlation as the bandwidth grows; its bandwidth is in daily-return units (default 0.0025).">?</button>
+                  </span>
+                  <select name="whiten_kde">
+                    <option value="true">Whitened KDE</option>
+                    <option value="false">Standard KDE</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="label">Bandwidth</span>
+                  <input type="number" name="kde_bandwidth" step="0.05" inputmode="decimal" />
+                </label>
+              </div>
+            </details>
+
+            <details class="group" open>
+              <summary>Rebalancing trigger</summary>
+              <label class="field">
+                <span class="label">Rebalance when</span>
+                <select name="strategy">
+                  <option value="pct_change">Loss threshold</option>
+                  <option value="drift_from_optimal">Drift from target</option>
+                  <option value="max_drawdown">Peak-to-trough decline</option>
+                  <option value="no_re_optimize">Never (buy and hold)</option>
+                </select>
+              </label>
+              <p class="note" id="strategy-note"></p>
+            </details>
+
+            <details class="group" id="advanced">
+              <summary>Advanced <span class="badge" id="advanced-badge" hidden>changed</span></summary>
+              <label class="field">
+                <span class="label">Returns</span>
+                <select name="return_type">
+                  <option value="LOG">Log</option>
+                  <option value="LINEAR">Linear</option>
+                </select>
+              </label>
+              <div class="row-2">
+                <label class="field">
+                  <span class="label">Trigger threshold
+                    <button type="button" class="help" data-tip="The value that must be crossed to re-optimize: a period return for the loss threshold, a distance for drift, a fraction for the decline.">?</button>
+                  </span>
+                  <input type="number" name="threshold" step="0.001" inputmode="decimal" />
+                </label>
+                <label class="field" data-when-strategy="drift_from_optimal">
+                  <span class="label">Drift norm</span>
+                  <select name="drift_norm">
+                    <option value="1">L1</option>
+                    <option value="2" selected>L2</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row-2">
+                <label class="field">
+                  <span class="label">History (days)
+                    <button type="button" class="help" data-tip="Look-back window: trading days of history used to fit each optimization.">?</button>
+                  </span>
+                  <input type="number" name="look_back_window" step="10" inputmode="numeric" />
+                </label>
+                <label class="field">
+                  <span class="label">Period (days)
+                    <button type="button" class="help" data-tip="Look-forward window: trading days held before the trigger is checked again.">?</button>
+                  </span>
+                  <input type="number" name="look_forward_window" step="1" inputmode="numeric" />
+                </label>
+              </div>
+              <label class="field">
+                <span class="label">Trading cost per rebalance
+                  <button type="button" class="help" data-tip="Fraction of turnover deducted as trading cost each time the portfolio is rebalanced.">?</button>
+                </span>
+                <input type="number" name="transaction_cost" step="0.001" inputmode="decimal" />
+              </label>
+              <label class="check">
+                <input type="checkbox" data-toggle="turnover_limit" />
+                <span>Limit turnover
+                  <button type="button" class="help" data-tip="Turnover constraint (T_tar): the largest L1 distance between the old and new weights at a rebalance.">?</button>
+                </span>
+              </label>
+              <label class="field indent" data-when="turnover_limit">
+                <span class="label">Max turnover</span>
+                <input type="number" name="turnover_limit" step="0.1" value="1.0" inputmode="decimal" />
+              </label>
+              <label class="check">
+                <input type="checkbox" data-toggle="cvar_limit" />
+                <span>Hard risk cap
+                  <button type="button" class="help" data-tip="Maximize expected return subject to CVaR at most this value, instead of trading return against risk with λ.">?</button>
+                </span>
+              </label>
+              <label class="field indent" data-when="cvar_limit">
+                <span class="label">Max CVaR</span>
+                <input type="number" name="cvar_limit" step="0.001" value="0.02" inputmode="decimal" />
+              </label>
+            </details>
+
+            <details class="group">
+              <summary>Display</summary>
+              <label class="field">
+                <span class="label">Portfolio size ($)
+                  <button type="button" class="help" data-tip="Hypothetical portfolio size, used only to show dollar amounts in the holdings maps.">?</button>
+                </span>
+                <input type="number" id="notional" min="1000000" step="10000000" value="100000000" inputmode="numeric" />
+              </label>
+            </details>
+          </div>
+
+          <div class="sidebar-footer">
+            <label class="field">
+              <span class="label">CPU solver to race against</span>
+              <select name="cpu_solver"></select>
+            </label>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <div class="actions">
+              <button type="submit" class="primary" id="run-button">Run backtest</button>
+              <button type="button" class="secondary" id="cancel-button" hidden>Stop</button>
+            </div>
+          </div>
+        </form>
+      </aside>
+
+      <main>
+        <nav class="tabs" role="tablist" aria-label="Views">
+          <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+          <button role="tab" id="tab-dataset" aria-controls="panel-dataset" aria-selected="false" tabindex="-1">Dataset</button>
+          <button role="tab" id="tab-race" aria-controls="panel-race" aria-selected="false" tabindex="-1">Live race <span class="dot" id="race-dot" hidden></span></button>
+          <button role="tab" id="tab-architecture" aria-controls="panel-architecture" aria-selected="false" tabindex="-1">Architecture</button>
+          <button role="tab" id="tab-benchmarks" aria-controls="panel-benchmarks" aria-selected="false" tabindex="-1">Benchmarks</button>
+        </nav>
+
+        <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+          <div class="prose">
+            <h2>Backtest rebalancing strategies in real time</h2>
+            <p>
+              A portfolio that was optimal last month drifts as markets move. A rebalancing strategy watches for a
+              trigger (a loss, a drift from the target weights, a drawdown) and re-optimizes when it fires. Each
+              re-optimization is a Mean-CVaR linear program over thousands of simulated market scenarios.
+            </p>
+            <p>
+              Because the optimization repeats at every trigger, a faster solve is multiplied across the whole
+              backtest, and again across every setting you try. Set the parameters on the left and press
+              <strong>Run backtest</strong> to watch cuOpt on the GPU and a CPU solver replay the same period side by side.
+            </p>
+            <figure class="media">
+              <img src="diagrams/rebalancing_gpu_vs_cpu.gif" alt="Recording of the race: the GPU side finishes the backtest well before the CPU side" loading="lazy" />
+              <figcaption>The GPU solver (left) finishes the backtest long before the CPU solver (right). Shown at 4× speed.</figcaption>
+            </figure>
+            <p class="muted">The example strategies show GPU acceleration; they are not tuned for deployment.</p>
+          </div>
+        </section>
+
+        <section class="panel" role="tabpanel" id="panel-dataset" aria-labelledby="tab-dataset" hidden>
+          <div class="tiles" id="dataset-tiles"></div>
+          <div class="state" id="dataset-state" hidden></div>
+          <figure class="card chart-card">
+            <figcaption><h3 id="prices-title">Normalized closing prices</h3><p>Each asset's price divided by its first price in the range. Shaded: highest to lowest asset each day.</p></figcaption>
+            <div class="chart" id="prices-chart" role="img" aria-label="Normalized closing prices of every asset"></div>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption><h3 id="returns-title">Daily returns</h3><p>Shaded: highest to lowest asset return each day.</p></figcaption>
+            <div class="chart" id="returns-chart" role="img" aria-label="Daily returns of every asset"></div>
+          </figure>
+        </section>
+
+        <section class="panel" role="tabpanel" id="panel-race" aria-labelledby="tab-race" hidden>
+          <div class="state" id="race-empty">
+            <h2>No backtest yet</h2>
+            <p>Set the parameters on the left and press <strong>Run backtest</strong>.</p>
+          </div>
+          <div id="race" hidden>
+            <div class="phase" id="race-phase" role="status" aria-live="polite"></div>
+            <div class="tiles" id="summary-tiles" hidden></div>
+            <p class="muted small" id="summary-note" hidden>
+              Each side draws its own random scenarios, so the two portfolios differ slightly: compare the speed, not the returns.
+            </p>
+            <div class="race-grid">
+              <article class="card side" data-side="gpu"></article>
+              <article class="card side" data-side="cpu"></article>
+            </div>
+            <section class="card results" id="results" hidden>
+              <header class="results-head">
+                <h3>Results by period</h3>
+                <div class="segmented" role="radiogroup" aria-label="Side" id="results-side"></div>
+              </header>
+              <div class="results-body">
+                <div class="table-wrap" id="period-table"></div>
+                <div class="snapshot">
+                  <label class="field inline">
+                    <span class="label">Holdings on</span>
+                    <select id="snapshot-date"></select>
+                  </label>
+                  <div class="treemap" id="snapshot-treemap" role="img" aria-label="Holdings on the selected date"></div>
+                  <div class="table-wrap short" id="snapshot-table"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" role="tabpanel" id="panel-architecture" aria-labelledby="tab-architecture" hidden>
+          <figure class="media wide">
+            <img src="diagrams/arch_diagram.svg" alt="Architecture: market data flows through returns forecasting and scenario generation into the CVaR optimizer; the strategy is backtested period by period" loading="lazy" />
+          </figure>
+          <div class="prose">
+            <p>
+              Market data flows through <strong>returns forecasting</strong> and <strong>scenario generation</strong> into the
+              <strong>CVaR optimizer</strong>, which produces an allocation. The strategy is then <strong>backtested</strong>
+              period by period, and re-optimized whenever its trigger fires.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel" role="tabpanel" id="panel-benchmarks" aria-labelledby="tab-benchmarks" hidden>
+          <div class="prose">
+            <h2>Benchmark results</h2>
+            <p>cuOpt on an NVIDIA B200 against open-source CPU solvers: average solve time across 7 market regimes with 397 assets (log scale).</p>
+          </div>
+          <figure class="media">
+            <img src="diagrams/benchmark_b200_cuopt_vs_cpu.png" alt="Bar chart of average solve times: cuOpt on a B200 GPU is far faster than the open-source CPU solvers" loading="lazy" />
+            <figcaption>The GPU's lead grows with problem size: up to 232× at 50,000 scenarios.</figcaption>
+          </figure>
+        </section>
+      </main>
+    </div>
+
+    <footer class="disclaimer">For education and research. Past performance does not guarantee future results.</footer>
+
+  </body>
+</html>
