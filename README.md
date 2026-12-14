@@ -185,10 +185,9 @@ models; the optimizer only needs a return and a volatility per stock.
 | `scripts/` | AMP setup tasks, model training, registration and deployment, and the end-to-end forecast run |
 | `notebooks/` | Worked examples |
 | `demo/` | Rebalancing web application: Python server, TypeScript page source and the built page |
-| `tests/` | Unit and GPU benchmark tests |
+| `tests/` | Unit tests; the ones marked `gpu` need a GPU |
 | `assets/` | Architecture diagram |
 | `docs/` | Design decisions and NVIDIA's original README |
-| `ci/` | Continuous integration scripts |
 | `data/` | Downloaded price data (not committed) |
 
 ## Prerequisites

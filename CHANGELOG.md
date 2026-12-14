@@ -3,6 +3,23 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — files inherited from NVIDIA's repository removed
+
+Blueprint review, item 1. Nothing that runs on Cloudera AI used these files.
+
+- **Removed**: NVIDIA's agent skill and its packaging for AI coding
+  assistants (`skills/`, `.agents/`, `.claude-plugin/`, `.cursor-plugin/`,
+  `gemini-extension.json`, `AGENTS.md`); the tests of that skill
+  (`tests/test_skill.py`, `tests/test_skill_benchmarks.py`,
+  `tests/benchmarks/`); NVIDIA's GitHub workflows and issue templates
+  (`.github/`) and the scripts they ran (`ci/`); and `SECURITY.md` and
+  `CONTRIBUTING.md`, which directed readers to NVIDIA.
+- **Kept**: `LICENSE`, `LICENSE-3rd-party.txt` and the NVIDIA copyright
+  lines in source files.
+- **Edited to match**: `.pre-commit-config.yaml` (hooks for the removed
+  skill and workflows), `README.md` (folder table), `pyproject.toml` (one
+  comment) and `docs/NVIDIA_README.md` (three links to removed files).
+
 ## Unreleased — rebalancing demo rebuilt as a web app
 
 The Streamlit demo is replaced by a FastAPI server and a TypeScript page,

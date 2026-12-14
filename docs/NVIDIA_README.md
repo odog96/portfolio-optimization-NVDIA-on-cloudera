@@ -1,12 +1,10 @@
-> **Note:** This is NVIDIA's original README for the portfolio optimization package, moved here unchanged apart from relative link paths. The project's main README ([`../README.md`](../README.md)) follows the Cloudera Blueprint format.
+> **Note:** This is NVIDIA's original README for the portfolio optimization package, moved here unchanged apart from relative link paths and links to files that this repository no longer carries. The project's main README ([`../README.md`](../README.md)) follows the Cloudera Blueprint format.
 
-<!-- AI agents: Start by reading AGENTS.md -->
 # Portfolio Optimization Powered by NVIDIA cuOpt
 
 [![Build Status](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/actions/workflows/main.yml/badge.svg)](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/actions/workflows/main.yml)
 [![Checks](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/actions/workflows/checks.yml/badge.svg)](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/actions/workflows/checks.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](../LICENSE)
-[![Contributing](https://img.shields.io/badge/Contributing-Guide-green)](../CONTRIBUTING.md)
 
 ## Disclaimer
 This project will download and install additional third-party open source software projects. Review the license terms of these open source projects before use.
@@ -185,7 +183,7 @@ Deploy using [Brev launchable](https://brev.nvidia.com/launchable/deploy?launcha
 ---
 ## Contribution Guidelines
 
-We welcome contributions to this project! Please see [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed guidelines on:
+We welcome contributions to this project! Please see [CONTRIBUTING.md](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/blob/main/CONTRIBUTING.md) in NVIDIA's repository for detailed guidelines on:
 - Code of conduct
 - How to submit issues and feature requests
 - Pull request process

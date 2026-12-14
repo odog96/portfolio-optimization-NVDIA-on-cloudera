@@ -1,6 +1,0 @@
-{
-  "name": "nvidia-portfolio-optimization-skills",
-  "description": "Agent skill for NVIDIA-accelerated Mean-CVaR portfolio optimization with cuOpt: optimal portfolios, efficient frontier, backtesting, and rebalancing.",
-  "version": "26.6",
-  "contextFileName": "AGENTS.md"
-}
