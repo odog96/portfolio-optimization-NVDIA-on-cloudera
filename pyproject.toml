@@ -113,7 +113,7 @@ dev = [
     "pre-commit==4.3.0",
 ]
 # Toolchain for registering the Jupyter kernel and executing the example
-# notebooks in CI (ci/utils/run_notebooks.sh). Registering the kernel is part
+# notebooks. Registering the kernel is part
 # of the documented end-user workflow, not a dev-only task, so this is its own
 # group rather than living in `dev`. Previously ipykernel sat in `dev` and only
 # worked because uv installs that group by default; with default-groups
