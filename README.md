@@ -139,7 +139,7 @@ covers the forecasting models.
 
 ## Architecture / Software Components
 
-![Architecture of the portfolio optimization blueprint on Cloudera AI](assets/cloudera_architecture.png)
+![Architecture of the portfolio optimization blueprint on Cloudera AI](assets/architecture.png)
 
 | Component | Role |
 | --- | --- |
