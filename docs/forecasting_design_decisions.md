@@ -200,7 +200,7 @@ Where it is switched on in this repo:
 |---|---|
 | `scripts/run_forecast_optimization.py` | `--scenario-generator {whitened-kde,kde} --kde-bandwidth X` |
 | Rebalancing web app (`demo/`) | sidebar, Risk and scenarios: "Generator" and "Bandwidth" |
-| Notebooks `cvar_basic`, `efficient_frontier`, `rebalancing_strategies`, `launchable` | the `KDESettings(...)` line in each scenario-settings cell (commented with the original setting) |
+| Notebook `portfolio_optimization` | the `KDESettings(...)` line in each scenario-settings cell (commented with the original setting) |
 
 | Option | Default bandwidth | Bandwidth units |
 |---|---|---|

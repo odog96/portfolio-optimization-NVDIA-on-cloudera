@@ -131,7 +131,7 @@ uv run jupyter lab --no-browser --NotebookApp.token=''
 
 After launching Jupyter Lab:
 1. Navigate to the [`notebooks/`](../notebooks/) directory
-2. Open any notebook (e.g., `cvar_basic.ipynb`)
+2. Open a notebook (in this fork, `portfolio_optimization.ipynb`)
 3. Select the "Portfolio Optimization" kernel from the kernel selector in the top-right corner
 4. If the kernel is not visible, refresh the page or restart Jupyter Lab
 
@@ -146,6 +146,12 @@ jupyter kernelspec uninstall portfolio-opt
 ```
 
 ### Quick Start Locally
+
+> **This fork:** NVIDIA's separate notebooks (`cvar_basic`, `efficient_frontier`,
+> `rebalancing_strategies`, `mean_variance_basic`, `launchable`) were combined into
+> one, [`notebooks/portfolio_optimization.ipynb`](../notebooks/portfolio_optimization.ipynb).
+> [`notebooks/forecasting_training.ipynb`](../notebooks/forecasting_training.ipynb)
+> trains the forecasting models. NVIDIA's original list follows.
 
 Explore the example notebooks in the [`notebooks/`](../notebooks/) directory:
 - **`cvar_basic.ipynb`**: Complete walkthrough of Mean-CVaR portfolio optimization with GPU acceleration
@@ -177,6 +183,10 @@ ssh -L 8501:localhost:8501 <user>@<remote-host>
 NVIDIA's focused deployment instructions were in `demo/README_streamlit.md`, now replaced by [`demo/README.md`](../demo/README.md).
 
 ### Deploy on Brev
+
+> **This fork:** the Brev notebooks (`brev/`) were removed. This fork deploys on
+> Cloudera AI; see the main [README](../README.md). NVIDIA's original text follows.
+
 Deploy using [Brev launchable](https://brev.nvidia.com/launchable/deploy?launchableID=env-360InRZzyHqDnJYQKIxaSggF8xI): start an instance on Brev.nvidia.com and follow the instructions in the notebooks.
 
 

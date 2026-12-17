@@ -3,6 +3,27 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — notebooks combined into one
+
+Blueprint review: cut the notebooks down.
+
+- **Added** `notebooks/portfolio_optimization.ipynb`, the one walkthrough.
+  It is NVIDIA's combined `launchable.ipynb` without the Brev setup cells
+  and Brev button: Mean-CVaR optimization and backtest, then the efficient
+  frontier, rebalancing strategies and mean-variance optimization. Its
+  first cell shows this repo's architecture diagram.
+- **Kept** `notebooks/forecasting_training.ipynb` (LightGBM and GARCH), with
+  a note at the top, and in the README, that the two models are worked
+  examples of training, logging to MLflow and serving, to follow with your
+  own model.
+- **Removed** `cvar_basic`, `efficient_frontier`, `rebalancing_strategies`,
+  `mean_variance_basic`, `launchable` and the `brev/` folder. None of them
+  held forecasting code.
+- **Edited to match**: `README.md`, `notebooks/readme.md`,
+  `docs/NVIDIA_README.md` (notes for this fork),
+  `docs/forecasting_design_decisions.md` and `pyproject.toml` (a lint rule
+  for `brev/`).
+
 ## Unreleased — optional forecasting models documented
 
 - **Added** `docs/using_your_own_forecasts.md`: what the bundled LightGBM and
