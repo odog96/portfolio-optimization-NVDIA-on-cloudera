@@ -94,6 +94,8 @@ This blueprint shows how to:
    its default CPU solver, the GPU solver was about 9x faster on `dow30` and
    about 18x faster on `sp500` (A10G GPU). The 83x under Key Features is a
    single `sp500` solve against the CPU solver CLARABEL.
+   To add more datasets later, see
+   [Adding more stock datasets](docs/adding_stock_datasets.md).
 3. The AMP runs these steps in order:
    1. Install Dependencies
    2. Install GPU Packages (NVIDIA cuOpt and cuML)
