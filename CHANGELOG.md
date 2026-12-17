@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — optional forecasting models documented
+
+- **Added** `docs/using_your_own_forecasts.md`: what the bundled LightGBM and
+  GARCH models do, that they are placeholders not tuned for accuracy, where
+  the forecasts change the optimization, how to turn them on, and three ways
+  to plug in your own models.
+- **README**: new short section "Optional Forecasting Models" linking to it.
+  The two paragraphs under Architecture on how the forecasts reach the
+  optimizer and on the included models moved into the new doc.
+
 ## Unreleased — files inherited from NVIDIA's repository removed
 
 Blueprint review, item 1. Nothing that runs on Cloudera AI used these files.
