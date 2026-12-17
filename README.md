@@ -11,6 +11,7 @@ models, model serving and forecast-driven risk scenarios.
 - [Use Case](#use-case)
 - [Key Features](#key-features)
 - [Quickstart / Guide](#quickstart--guide)
+- [Optional Forecasting Models](#optional-forecasting-models)
 - [Architecture / Software Components](#architecture--software-components)
 - [Target Audience](#target-audience)
 - [Repository Structure](#repository-structure)
@@ -93,6 +94,8 @@ This blueprint shows how to:
    its default CPU solver, the GPU solver was about 9x faster on `dow30` and
    about 18x faster on `sp500` (A10G GPU). The 83x under Key Features is a
    single `sp500` solve against the CPU solver CLARABEL.
+   To add more datasets later, see
+   [Adding more stock datasets](docs/adding_stock_datasets.md).
 3. The AMP runs these steps in order:
    1. Install Dependencies
    2. Install GPU Packages (NVIDIA cuOpt and cuML)
@@ -137,6 +140,14 @@ prices to backtest; `efficient_frontier.ipynb` and
 `rebalancing_strategies.ipynb` build on it; `forecasting_training.ipynb`
 covers the forecasting models.
 
+## Optional Forecasting Models
+
+The optimizer runs on historical estimates by default. As an option, a
+returns forecast (LightGBM) and a volatility forecast (GARCH) can replace
+them; the bundled models are placeholders, not tuned for accuracy, and are
+meant to be swapped for your own. See
+[Optional forecasting models, and how to use your own](docs/using_your_own_forecasts.md).
+
 ## Architecture / Software Components
 
 ![Architecture of the portfolio optimization blueprint on Cloudera AI](assets/architecture.png)
@@ -152,18 +163,6 @@ covers the forecasting models.
 | `arch` (GARCH) | Volatility forecast per stock |
 | CVXPY | Optimization modelling layer that hands the problem to cuOpt |
 | FastAPI and a TypeScript page (Apache ECharts) | Interactive rebalancing application |
-
-**How the forecasts reach the optimizer.** The optimizer minimizes
-`λ × CVaR − expected return`. The return forecast sets the expected-return
-term. Both forecasts also reshape the 10,000 scenarios that CVaR is
-measured on: each stock's scenarios are shifted to its forecast return and
-stretched to its GARCH volatility.
-
-**About the included forecasting models.** They demonstrate the train →
-register → serve → optimize path; they are not a source of returns. In an
-out-of-sample test the returns model was no better than predicting the
-historical average (52% directional accuracy). Replace them with your own
-models; the optimizer only needs a return and a volatility per stock.
 
 ## Target Audience
 
@@ -226,6 +225,7 @@ The Validate GPU Pipeline job requests one when you run it.
 
 ## Documentation
 
+- [Optional forecasting models, and how to use your own](docs/using_your_own_forecasts.md)
 - [Forecasting design decisions](docs/forecasting_design_decisions.md): how
   risk aversion is scaled, how forecasts reshape the scenarios, and why the
   scenarios use a whitened KDE.
