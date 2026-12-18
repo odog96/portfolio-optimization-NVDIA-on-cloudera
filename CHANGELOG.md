@@ -3,6 +3,30 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — one clear path through the README and docs
+
+Blueprint review: separate the default path from the optional forecasts.
+
+- **Added** `docs/how_the_optimizer_works.md`, which explains the default
+  path, with no forecasting model: what the optimizer solves, where the
+  expected returns and covariance come from, how the scenarios are
+  generated and how risk aversion is scaled. The risk aversion scaling and
+  whitened KDE explanations moved there from
+  `docs/forecasting_design_decisions.md`.
+- **Changed** `docs/forecasting_design_decisions.md` to cover only what
+  forecasts change, opening with "if you choose to integrate your own
+  forecasts". Section 3 is now a short pointer; the section numbers are
+  unchanged, so references to sections 4 and 5 still hold.
+- **Changed** the README order: Quickstart, then Optional Forecasting
+  Models, then a new How It Works Under the Hood section that points to the
+  notebooks, the forecast script and both docs. Quickstart step 4 now says
+  the Validate GPU Pipeline job is the one step 3 created. The forecast run
+  is described in two parts, forecasting and then optimization.
+- **Changed** `notebooks/portfolio_optimization.ipynb` text only: sections
+  3.1 and 3.3 say where the expected returns and covariance come from and
+  how risk aversion is scaled, and its pointers lead to the new doc. No
+  code changed.
+
 ## Unreleased — app screenshot in place of NVIDIA's recording
 
 Blueprint review: replace NVIDIA's images in the web application.
