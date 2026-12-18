@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — no saved errors in the forecasting notebook
+
+- **Fixed** `notebooks/forecasting_training.ipynb`: removed two error outputs
+  saved from an earlier run in an environment without `lightgbm`. The Train
+  LightGBM cell showed `ModuleNotFoundError: No module named 'lightgbm'`, and
+  the feature importance cell after it showed `RuntimeError: Model not
+  trained.` because training had not run. The code is unchanged:
+  `lightgbm>=4.0` is in `requirements.txt` and `pyproject.toml`, and
+  `scripts/install_dependencies.py` installs it.
+
 ## Unreleased — app screenshot in place of NVIDIA's recording
 
 Blueprint review: replace NVIDIA's images in the web application.
