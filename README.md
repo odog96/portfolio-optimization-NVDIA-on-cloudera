@@ -36,6 +36,11 @@ data download to a running web application.
 
 ## Demo
 
+![The Live race tab after a finished backtest: cuOpt on the GPU and a CPU solver replay the same period side by side](demo/diagrams/live_race.png)
+
+The web application's Live race tab after a backtest. In this run, cuOpt on
+an NVIDIA A10G GPU solved 9.8 times faster than the CPU solver.
+
 TODO: link to a Reprise walkthrough (not recorded yet).
 
 ## Use Case

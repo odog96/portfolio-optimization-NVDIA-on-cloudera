@@ -3,6 +3,21 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — app screenshot in place of NVIDIA's recording
+
+Blueprint review: replace NVIDIA's images in the web application.
+
+- **Added** `demo/diagrams/live_race.png`, a screenshot of this app's Live
+  race tab after a finished backtest. The Overview tab and the README's Demo
+  section show it.
+- **Removed** `demo/diagrams/rebalancing_gpu_vs_cpu.gif`, NVIDIA's recording
+  of its own app, which the Overview tab showed.
+- **Removed** `demo/diagrams/arch_diagram.svg`, NVIDIA's architecture
+  diagram. Nothing used it since the Architecture tab moved to
+  `architecture.png`.
+- **Kept** `demo/diagrams/benchmark_b200_cuopt_vs_cpu.png` and the
+  Benchmarks tab, until the decision in issue #7.
+
 ## Unreleased — notebooks combined into one
 
 Blueprint review: cut the notebooks down.
