@@ -36,15 +36,21 @@ data download to a running web application.
 
 ## Demo
 
+### Live race tab
+
 ![The Live race tab after a finished backtest: cuOpt on the GPU and a CPU solver replay the same period side by side](demo/diagrams/live_race.png)
 
 The web application's Live race tab after a backtest. In this run, cuOpt on
 an NVIDIA A10G GPU solved 9.8 times faster than the CPU solver.
 
+### Dataset tab
+
 ![The Dataset tab: the 30 stocks' normalized closing prices and daily log returns from July 2022 to December 2023](assets/dataset_tab.png)
 
 The Dataset tab, which shows the prices and daily returns of the stocks in
 the chosen dataset and date range before a backtest.
+
+### Walkthrough video
 
 TODO: link to a Reprise walkthrough (not recorded yet).
 
