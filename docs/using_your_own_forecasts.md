@@ -2,7 +2,9 @@
 
 The blueprint works without any forecasting model. By default the optimizer
 estimates each stock's expected return and the shape of its risk from
-historical prices. As an option, you can feed it forecasts instead. This page
+historical prices, as explained in
+[How the optimizer works without forecasts](how_the_optimizer_works.md).
+As an option, you can feed it forecasts instead. This page
 says what the bundled forecasting models do, where they plug in, and how to
 replace them with your own.
 

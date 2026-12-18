@@ -12,6 +12,7 @@ models, model serving and forecast-driven risk scenarios.
 - [Key Features](#key-features)
 - [Quickstart / Guide](#quickstart--guide)
 - [Optional Forecasting Models](#optional-forecasting-models)
+- [How It Works Under the Hood](#how-it-works-under-the-hood)
 - [Architecture / Software Components](#architecture--software-components)
 - [Target Audience](#target-audience)
 - [Repository Structure](#repository-structure)
@@ -120,10 +121,10 @@ This blueprint shows how to:
    5. Create the Validate GPU Pipeline job (created, not run)
    6. Create the Deploy Forecast Model job (created, not run)
    7. Start the Portfolio Rebalancing Demo application
-4. Before starting work, run the **Validate GPU Pipeline** job from the
-   project's **Jobs** page. It generates scenarios and solves a small
-   portfolio on the GPU in a few seconds, and fails with a clear log if the
-   GPU setup is broken. Run it again after changing the runtime or GPU.
+4. Before starting work, run the **Validate GPU Pipeline** job that step 3
+   created. You'll find it on the project's **Jobs** page. It generates
+   scenarios and solves a small portfolio on the GPU in a few seconds, and
+   fails with a clear log if the GPU setup is broken. Run it again after changing the runtime or GPU.
 5. Optionally, run the **Train and Register Forecast Models** job (logs the
    models to MLflow and registers them in the AI Registry), then the
    **Deploy Forecast Model** job to serve the returns forecaster from a model
@@ -133,32 +134,9 @@ This blueprint shows how to:
    the environment variable `IDLE_SHUTDOWN_MINUTES` to change this (`0`
    turns it off). Restart it from the same page.
 
-**Run the forecast-driven optimization yourself**
-
-Run the **Train and Register Forecast Models** job first. Then, in a GPU
-session in the project:
-
-```bash
-python scripts/run_forecast_optimization.py --historical-baseline
-```
-
-This pulls current prices, gets forecasts from the deployed endpoint (add
-`--local` to use the locally trained model if you have not run the Deploy
-Forecast Model job), generates and rescales the
-scenarios, solves on cuOpt and compares the result with a historical-only
-portfolio. `--help` lists every option; the design choices behind them are
-in [docs/forecasting_design_decisions.md](docs/forecasting_design_decisions.md).
-
-**Explore the notebooks**
-
-`notebooks/portfolio_optimization.ipynb` walks through one optimization
-from raw prices to backtest, then the efficient frontier, rebalancing
-strategies and mean-variance optimization.
-`notebooks/forecasting_training.ipynb` trains the forecasting models:
-LightGBM for returns and GARCH for volatility. They are worked examples of
-training a model, logging it to MLflow and serving it on Cloudera AI, not
-models to use as they are. To use your own model, follow the same steps
-(see [Using your own forecasts](docs/using_your_own_forecasts.md)).
+The application uses historical estimates unless you tick **Use forecasts**.
+To see what happens underneath, read
+[How It Works Under the Hood](#how-it-works-under-the-hood).
 
 ## Optional Forecasting Models
 
@@ -167,6 +145,57 @@ returns forecast (LightGBM) and a volatility forecast (GARCH) can replace
 them; the bundled models are placeholders, not tuned for accuracy, and are
 meant to be swapped for your own. See
 [Optional forecasting models, and how to use your own](docs/using_your_own_forecasts.md).
+
+To run one optimization with the forecasts yourself, there are two parts.
+
+**Part 1: forecasting.** Run the **Train and Register Forecast Models** job.
+It trains both models, logs them to MLflow and registers them in the AI
+Registry. Optionally, run the **Deploy Forecast Model** job next, to serve
+the returns model from a model endpoint.
+
+**Part 2: optimization with the forecasts.** In a GPU session in the
+project, run:
+
+```bash
+python scripts/run_forecast_optimization.py --historical-baseline
+```
+
+The script first collects the forecasts: it pulls current prices, gets the
+expected returns from the deployed endpoint (add `--local` to use the
+locally trained model if you have not run the Deploy Forecast Model job),
+and fits the GARCH volatility model on recent prices. It then optimizes: it
+generates the 10,000 scenarios from historical returns, rescales each
+stock's scenarios to the forecast return and volatility, and solves on
+cuOpt. `--historical-baseline` also solves the same problem without
+forecasts, for comparison. `--help` lists every option.
+
+## How It Works Under the Hood
+
+**Without forecasts (the default).** The optimizer estimates each stock's
+expected return and the covariance between stocks from historical prices.
+It draws 10,000 risk scenarios from a kernel density estimate (KDE) fitted
+on historical daily returns, rescales the risk aversion you set to a usable
+size, and solves the Mean-CVaR problem on the GPU with cuOpt.
+
+- `notebooks/portfolio_optimization.ipynb` runs this path step by step,
+  from raw prices to a backtest (sections 1 to 5), then the efficient
+  frontier, rebalancing strategies and mean-variance optimization.
+- [How the optimizer works without forecasts](docs/how_the_optimizer_works.md)
+  explains each step and the choices behind it.
+
+**With forecasts (optional).** Forecasts change two inputs: the expected
+returns, and the centre and spread of each stock's scenarios. Everything
+else works as above.
+
+- `notebooks/forecasting_training.ipynb` trains the forecasting models:
+  LightGBM for returns and GARCH for volatility. They are worked examples of
+  training a model, logging it to MLflow and serving it on Cloudera AI, not
+  models to use as they are.
+- `scripts/run_forecast_optimization.py` runs one optimization with the
+  forecasts, as described under
+  [Optional Forecasting Models](#optional-forecasting-models).
+- [Forecasting design decisions](docs/forecasting_design_decisions.md): if
+  you choose to integrate your own forecasts, how that is done and why.
 
 ## Architecture / Software Components
 
@@ -206,7 +235,7 @@ meant to be swapped for your own. See
 | `demo/` | Rebalancing web application: Python server, TypeScript page source and the built page |
 | `tests/` | Unit tests; the ones marked `gpu` need a GPU |
 | `assets/` | Architecture diagram |
-| `docs/` | Design decisions and NVIDIA's original README |
+| `docs/` | How the optimizer works, the optional forecasts and their design decisions, adding datasets, NVIDIA's original README |
 | `data/` | Downloaded price data (not committed) |
 
 ## Prerequisites
@@ -245,10 +274,12 @@ The Validate GPU Pipeline job requests one when you run it.
 
 ## Documentation
 
+- [How the optimizer works without forecasts](docs/how_the_optimizer_works.md):
+  what the optimizer solves, where its inputs come from, how the scenarios
+  are generated (a whitened KDE) and how risk aversion is scaled.
 - [Optional forecasting models, and how to use your own](docs/using_your_own_forecasts.md)
-- [Forecasting design decisions](docs/forecasting_design_decisions.md): how
-  risk aversion is scaled, how forecasts reshape the scenarios, and why the
-  scenarios use a whitened KDE.
+- [Forecasting design decisions](docs/forecasting_design_decisions.md): if
+  you choose to integrate your own forecasts, how that is done and why.
 - [NVIDIA's original README](docs/NVIDIA_README.md): the underlying package,
   local Docker and `uv` installation, detailed system requirements.
 - [Rebalancing web application](demo/README.md)

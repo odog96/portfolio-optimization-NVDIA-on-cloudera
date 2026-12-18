@@ -1,42 +1,30 @@
 # Forecasting Pipeline: Design Decisions
 
-Decisions made when wiring the forecasting models (LightGBM expected returns,
-GARCH volatility) into the Mean-CVaR optimizer, and why. Sections 1 to 4
-apply to `scripts/run_forecast_optimization.py`; section 5 covers the
-forecast mode of the rebalancing web app.
+If you choose to integrate your own forecasts, this page explains how that is
+done and why. Forecasts are optional: by default the optimizer uses no
+forecasting model and estimates everything from historical prices, as
+explained in [How the optimizer works without forecasts](how_the_optimizer_works.md).
+The bundled forecasting models (LightGBM expected returns, GARCH volatility)
+are placeholders, there to show where your own models plug in (section 4).
+
+This page covers only what forecasts change. Sections 1 to 4 apply to
+`scripts/run_forecast_optimization.py`; section 5 covers the forecast mode
+of the rebalancing web app.
 
 ## 1. Risk aversion (λ) is scaled from historical data, not from the forecasts
 
-### The objective
-
-With no CVaR cap set, the optimizer chooses stock weights `w` to
-
-```
-minimize   λ_used · CVaR95(w)  −  Σ_i w_i · μ_i
-```
-
-- `μ_i` is stock i's expected daily return (historical average, or the forecast).
-- `CVaR95(w)` is the average loss over the worst 5% of the 10,000 simulated
-  daily scenarios, as a fraction of portfolio value.
-- `λ_used` sets how much expected return one unit of CVaR must pay for.
-
-### Why λ is rescaled at all
-
-Daily expected returns (about 0.05%) are 30–60 times smaller than daily CVaR
-(about 1.5–3%). Used directly, λ = 1 would mean "1% more CVaR must earn 1%
-more return per day", which no stock does. The optimizer would ignore returns
-and just minimize CVaR.
-
-The package therefore rescales λ by default (`scale_risk_aversion=True` in
-`ApiSettings`, `src/settings.py`):
+Without forecasts, the optimizer minimizes `λ_used · CVaR95(w) − Σ_i w_i · μ_i`,
+and the package rescales the risk aversion you set to a usable size:
 
 ```
-λ_used = λ_set × max over the 30 stocks of ( μ_i / CVaR_i )
+λ_used = λ_set × max over the stocks of ( μ_i / CVaR_i )
 ```
 
-where `CVaR_i` is the CVaR of a position in stock i alone. This puts λ on a
-usable scale: λ = 1 means risk costs the return-per-unit-of-CVaR of the best
-single stock; above 1 is more cautious, below 1 more aggressive.
+where `CVaR_i` is the CVaR of a position in stock i alone. Why it does this,
+and what λ then means, is in
+[How the optimizer works without forecasts](how_the_optimizer_works.md),
+sections 1 and 4. This section covers what goes wrong with that rescaling
+when `μ` and the scenarios are forecasts.
 
 ### The problem when the inputs are forecasts
 
@@ -127,7 +115,10 @@ use the same forecasts.
 
 Most of the drop from 1.40% to 1.09% CVaR is the rescaling removing the
 old KDE's 17% volatility inflation (section 3), not GARCH: GARCH currently
-forecasts volatility about equal to the 3-year average.
+forecasts volatility about equal to the 3-year average. With the whitened
+KDE now used (section 3), which keeps the correlation between stocks, the
+forecast portfolio's CVaR is 1.22% (versus 1.09% with the old bandwidth):
+the old setting was understating risk.
 
 The × 1.5 test moved only 5% of the weights. That is expected: the script
 keeps the portfolio fully invested (`c_max=0`), and raising every stock's
@@ -136,79 +127,15 @@ riskier.
 
 ## 3. Scenarios come from a KDE fitted on whitened returns
 
-### The problem with the package's KDE on daily returns
-
-The package's KDE (`fit_type="kde"`) smooths by adding random noise of a
-fixed size, `bandwidth`, to each stock independently. The package default,
-used in all its notebooks and the original demo app, is 0.01 — i.e. 1% daily
-noise, comparable to the stocks' own daily volatility (1–5%). The result
-does not match history:
-
-| Scenario generator | Volatility vs history (median stock) | Avg correlation (history 0.187) | Stock 95% CVaR vs history |
-|---|---|---|---|
-| package KDE, bandwidth 0.01 (package default) | 1.17× | 0.137 | 1.12× |
-| package KDE, bandwidth 0.005 | 1.05× | 0.171 | 1.04× |
-| package KDE, bandwidth 0.0025 | 1.01× | 0.183 | 1.02× |
-| package KDE, bandwidth 0.001 | 1.00× | 0.187 | 1.01× |
-| whitened KDE, bandwidth 0.3 | 1.04× | 0.187 | 1.04× |
-
-(30 stocks, 753 trading days to 2026-09-25, 10,000 scenarios.)
-
-Too much volatility overstates each stock's risk; too little correlation
-understates how much stocks fall together, so portfolio CVaR is understated.
-Any user of the package on daily returns with the default gets this.
-
-Shrinking the bandwidth fixes both, but a very small bandwidth just
-resamples the historical days (10,000 draws from 753 days ≈ each day 13
-times) and no longer generates new scenarios. And the right fixed value
-depends on the stocks' volatility and the return period (daily, weekly).
-
-### Decision
-
-Fit the KDE on **whitened** returns (`KDESettings(whiten=True)`, implemented
-in `cvar_utils.generate_samples_whitened_kde`): transform the history to
-uncorrelated, unit-volatility values, run the KDE there, and transform the
-samples back. The transform uses the eigen-decomposition of the covariance,
-so it also works when there are fewer trading days than stocks (e.g. the
-S&P 500 over the 2007–2009 crisis). The smoothing noise then follows the
-stocks' real correlation instead of being independent, so:
-
-- correlation is preserved at any bandwidth;
-- every stock's volatility is inflated by the same small factor
-  (√(1 + bandwidth²) = 1.04× at 0.3), which the GARCH rescaling (section 2)
-  removes;
-- the bandwidth is in standard deviations, so one value works for calm and
-  volatile stocks and for any return period.
-
-With correlation restored, the forecast portfolio's CVaR is 1.22% (versus
-1.09% with the old bandwidth): the old setting was understating risk.
-
-### How to configure it
-
-It is a setting on the package's KDE configuration, so it works wherever
-scenarios are generated:
-
-```python
-KDESettings(bandwidth=0.3, kernel="gaussian", device="GPU", whiten=True)   # whitened
-KDESettings(bandwidth=0.01, kernel="gaussian", device="GPU")               # package original
-```
-
-The library default stays `whiten=False` (unchanged from NVIDIA's release).
-Where it is switched on in this repo:
-
-| Where | How to choose |
-|---|---|
-| `scripts/run_forecast_optimization.py` | `--scenario-generator {whitened-kde,kde} --kde-bandwidth X` |
-| Rebalancing web app (`demo/`) | sidebar, Risk and scenarios: "Generator" and "Bandwidth" |
-| Notebook `portfolio_optimization` | the `KDESettings(...)` line in each scenario-settings cell (commented with the original setting) |
-
-| Option | Default bandwidth | Bandwidth units |
-|---|---|---|
-| `whitened-kde` (default) | 0.3 | standard deviations |
-| `kde` (package KDE) | 0.0025 (not the package's 0.01) | daily return |
-
-The script prints a fidelity line for every run — scenario volatility and
-average correlation versus history — so a poor setting is visible.
+Forecasts do not change how the scenarios are generated: they are drawn the
+same way with or without forecasts, from a kernel density estimate (KDE)
+fitted on whitened historical returns, which keeps the historical
+correlation between stocks. The explanation, the measurements and how to
+configure it are in
+[How the optimizer works without forecasts](how_the_optimizer_works.md),
+section 3. What forecasts change happens afterwards, in the rescaling of
+section 2, which also removes the KDE's small, uniform volatility inflation
+(1.04× at the default bandwidth of 0.3).
 
 ## 4. Known limitations
 
