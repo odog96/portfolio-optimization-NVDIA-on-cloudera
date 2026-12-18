@@ -260,8 +260,8 @@
               <strong>Run backtest</strong> to watch cuOpt on the GPU and a CPU solver replay the same period side by side.
             </p>
             <figure class="media">
-              <img src="diagrams/rebalancing_gpu_vs_cpu.gif" alt="Recording of the race: the GPU side finishes the backtest well before the CPU side" loading="lazy" />
-              <figcaption>The GPU solver (left) finishes the backtest long before the CPU solver (right). Shown at 4× speed.</figcaption>
+              <img src="diagrams/live_race.png" alt="The Live race tab after a finished backtest: the GPU side and the CPU side each show the portfolio value and the holdings after the last period, with the solve times above them" loading="lazy" />
+              <figcaption>A finished backtest on the Live race tab. In this run, cuOpt on an NVIDIA A10G GPU solved 9.8 times faster than the CPU solver.</figcaption>
             </figure>
             <p class="muted">The example strategies show GPU acceleration; they are not tuned for deployment.</p>
           </div>
