@@ -135,10 +135,14 @@ in [docs/forecasting_design_decisions.md](docs/forecasting_design_decisions.md).
 
 **Explore the notebooks**
 
-`notebooks/cvar_basic.ipynb` walks through one optimization from raw
-prices to backtest; `efficient_frontier.ipynb` and
-`rebalancing_strategies.ipynb` build on it; `forecasting_training.ipynb`
-covers the forecasting models.
+`notebooks/portfolio_optimization.ipynb` walks through one optimization
+from raw prices to backtest, then the efficient frontier, rebalancing
+strategies and mean-variance optimization.
+`notebooks/forecasting_training.ipynb` trains the forecasting models:
+LightGBM for returns and GARCH for volatility. They are worked examples of
+training a model, logging it to MLflow and serving it on Cloudera AI, not
+models to use as they are. To use your own model, follow the same steps
+(see [Using your own forecasts](docs/using_your_own_forecasts.md)).
 
 ## Optional Forecasting Models
 

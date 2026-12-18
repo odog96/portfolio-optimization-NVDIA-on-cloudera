@@ -1,62 +1,19 @@
-# Portfolio Optimization Notebooks
+# Notebooks
 
-This directory contains Jupyter notebooks that demonstrate GPU-accelerated portfolio optimization techniques using NVIDIA technologies.
+If you haven't set up the Jupyter kernel yet, see the [Getting Started](../docs/NVIDIA_README.md#installation-on-pytorch-container) section in NVIDIA's original README (`docs/NVIDIA_README.md`).
 
-## Getting Started
+## [`portfolio_optimization.ipynb`](portfolio_optimization.ipynb)
 
-If you haven't already set up your Jupyter kernel, please refer to the [Getting Started](../docs/NVIDIA_README.md#installation-on-pytorch-container) section in NVIDIA's original README (`docs/NVIDIA_README.md`).
+The walkthrough. Start here. It covers:
 
-## Recommended Order
+- Data preparation and scenario generation (cuML KDE on the GPU)
+- Mean-CVaR (Conditional Value-at-Risk) optimization, solved with cuOpt on the GPU and with a CPU solver
+- Real-world constraints (concentration limits, leverage, turnover, cardinality)
+- Backtesting, and GPU versus CPU timings over different market periods
+- The efficient frontier (the best return for each level of risk)
+- Rebalancing strategies over time
+- Mean-variance (Markowitz) optimization on the GPU, compared with Mean-CVaR
 
-### 1. Start Here: Basic Workflow
+## [`forecasting_training.ipynb`](forecasting_training.ipynb)
 
-**[`cvar_basic.ipynb`](cvar_basic.ipynb)** - Complete Portfolio Optimization Walkthrough
-
-This is the **recommended starting point** for understanding the portfolio optimization workflow. This notebook provides a comprehensive, step-by-step walkthrough covering:
-
-- Data preparation and preprocessing
-- Scenario generation
-- Mean-CVaR (Conditional Value-at-Risk) portfolio optimization
-- Implementing real-world constraints (concentration limits, leverage, turnover)
-- Portfolio construction and analysis
-- Performance evaluation and backtesting
-
-**Start with this notebook** to build a solid foundation before exploring advanced topics.
-
-### 2. Advanced Workflows
-
-Once you're comfortable with the basic workflow, explore these advanced topics in any order:
-
-#### [`efficient_frontier.ipynb`](efficient_frontier.ipynb) - Efficient Frontier Analysis
-
-This notebook demonstrates how to:
-- Generate the efficient frontier by solving multiple optimization problems
-- Visualize the risk-return tradeoff across different portfolio configurations
-- Compare portfolios along the efficient frontier
-- Leverage GPU acceleration to quickly compute multiple optimal portfolios
-
-#### [`rebalancing_strategies.ipynb`](rebalancing_strategies.ipynb) - Dynamic Portfolio Rebalancing
-
-This notebook introduces dynamic portfolio management techniques:
-- Time-series backtesting framework
-- Testing various rebalancing strategies (periodic, threshold-based, etc.)
-- Evaluating the impact of transaction costs on portfolio performance
-- Analyzing strategy performance over different market conditions
-- Comparing multiple rebalancing approaches
-
-### 3. All-in-One Notebook
-
-#### [`launchable.ipynb`](launchable.ipynb) - Combined Notebook for Brev Launchable
-
-This notebook combines `cvar_basic.ipynb`, `efficient_frontier.ipynb`, and `rebalancing_strategies.ipynb` into a single file. It is specifically designed for cloud environments such as on [Brev](https://brev.dev/), providing all portfolio optimization examples and workflows in one place for easy execution in cloud GPU environments.
-
-**Use this notebook if:**
-- You're running on a Brev cloud instance
-- You prefer having all examples in a single notebook
-- You want to run the complete workflow without switching between files
-
-## Additional Resources
-
-For questions or issues, please visit:
-- [GitHub Issues](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/issues)
-- [GitHub Discussions](https://github.com/NVIDIA-AI-Blueprints/portfolio-optimization/discussions)
+Optional. Trains the two forecasting models that can replace the historical estimates: LightGBM for expected returns and GARCH for volatility. It logs them to MLflow so the returns model can be deployed on Cloudera AI Inference. See [Using your own forecasts](../docs/using_your_own_forecasts.md).
