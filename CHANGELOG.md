@@ -27,6 +27,27 @@ Blueprint review: separate the default path from the optional forecasts.
   how risk aversion is scaled, and its pointers lead to the new doc. No
   code changed.
 
+## Unreleased — notebooks: no saved errors, shorter solver output
+
+- **Fixed** `notebooks/forecasting_training.ipynb`: removed two error outputs
+  saved from an earlier run in an environment without `lightgbm`. The Train
+  LightGBM cell showed `ModuleNotFoundError: No module named 'lightgbm'`, and
+  the feature importance cell after it showed `RuntimeError: Model not
+  trained.` because training had not run. The code is unchanged:
+  `lightgbm>=4.0` is in `requirements.txt` and `pyproject.toml`, and
+  `scripts/install_dependencies.py` installs it.
+- **Tested** the whole forecasting notebook on CPU: all 14 code cells ran
+  without an error, from imports to registering both models in MLflow and
+  building the forecasted inputs for the optimizer. Yahoo Finance could not
+  be reached from the test machine, so the run used 20 real S&P 500 price
+  series (2005 to 2022) in place of the Dow 30 download. The saved outputs
+  still need a run in Cloudera AI, where the Dow 30 download works.
+- **Changed** `notebooks/portfolio_optimization.ipynb`, cell "Solve with CVXPY
+  API": `verbose` is now `False`, so the cell prints only the results summary
+  (about 1,400 characters) and not the CVXPY and cuOpt solver logs (about
+  28,000 characters). The cell needs a GPU, so its saved output changes only
+  after it runs on the A10G in Cloudera AI.
+
 ## Unreleased — app screenshot in place of NVIDIA's recording
 
 Blueprint review: replace NVIDIA's images in the web application.

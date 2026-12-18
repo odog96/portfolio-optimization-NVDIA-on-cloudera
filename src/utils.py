@@ -4,6 +4,7 @@
 """Utility functions for portfolio optimization and data processing."""
 
 import os
+import tempfile
 from typing import Union
 
 import matplotlib.pyplot as plt
@@ -1048,6 +1049,10 @@ def _download_tickers(
     ``end_date=None`` (the default) downloads through the latest available
     trading day. Pass an explicit ``end_date`` to pin a reproducible range.
     """
+    # yfinance caches to SQLite under ~/.cache. On an NFS home directory its
+    # download threads deadlock on the file locks, so keep the cache local.
+    yf.set_tz_cache_location(os.path.join(tempfile.gettempdir(), "py-yfinance"))
+
     frames = []
     for i in range(0, len(tickers), batch_size):
         batch = tickers[i : i + batch_size]
