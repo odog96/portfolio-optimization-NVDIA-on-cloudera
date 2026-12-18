@@ -10,6 +10,8 @@ Blueprint review: replace NVIDIA's images in the web application.
 - **Added** `demo/diagrams/live_race.png`, a screenshot of this app's Live
   race tab after a finished backtest. The Overview tab and the README's Demo
   section show it.
+- **Added** `assets/dataset_tab.png`, a screenshot of the Dataset tab,
+  shown in the README's Demo section after the Live race screenshot.
 - **Removed** `demo/diagrams/rebalancing_gpu_vs_cpu.gif`, NVIDIA's recording
   of its own app, which the Overview tab showed.
 - **Removed** `demo/diagrams/arch_diagram.svg`, NVIDIA's architecture
