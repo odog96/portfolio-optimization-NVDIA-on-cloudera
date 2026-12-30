@@ -155,6 +155,12 @@ def test_simulated_race_runs_to_completion(server):
             [e for e in events if e["source"] == side and e["status"] == "period_data"]
         )
         assert len(result["cumulative_dates"]) == len(result["cumulative_values"])
+        # One dot per re-optimized period, on the day the period ends.
+        reopt_starts = [p["date"] for p in result["periods"] if p["re_optimized"]]
+        assert reopt_starts
+        assert len(result["rebal_dates"]) == len(reopt_starts)
+        for start, dot in zip(reopt_starts, result["rebal_dates"]):
+            assert dot > start
     assert client.get("/api/runs/latest").json()["id"] == run["id"]
 
 

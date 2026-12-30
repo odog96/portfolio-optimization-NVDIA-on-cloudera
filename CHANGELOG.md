@@ -3,6 +3,22 @@
 All notable changes to this project are documented here, one PR per entry,
 newest first, dated by merge to `main`. Backfilled from git history.
 
+## Unreleased — demo: re-optimize on the day the period ends
+
+- **Fixed** `demo/server/worker.py`: when a period's loss triggers a
+  re-optimization, the dot on the chart is now drawn on the decision day,
+  the day the period ends, not the day it starts. The re-optimization now
+  uses prices up to that day, as `src/rebalance.py` does; before, it
+  stopped at the period's start and so left out the period that triggered
+  it. Weights and results change, so runs from before this fix cannot be
+  compared with runs after it.
+- **Changed** `demo/server/simulate.py` the same way: the simulated dots
+  are on the day the period ends.
+- **Added** a check to `test_simulated_race_runs_to_completion`: each side
+  has one dot per re-optimized period, each later than that period's start.
+- "Results by period" and "Holdings on" still list periods by their start
+  date.
+
 ## Unreleased — one clear path through the README and docs
 
 Blueprint review: separate the default path from the optional forecasts.

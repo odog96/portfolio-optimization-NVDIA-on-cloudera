@@ -255,12 +255,16 @@ def run_rebalancing_side(
                 reopt_metric = mdd_val
 
             if reopt_triggered:
-                opt_start = backtest_date - pd.Timedelta(days=look_back_window)
+                # Decide on the day the period ends, as src/rebalance.py
+                # does: the loss is only known then, and the new weights
+                # are held from that day.
+                decision_date = r.dates_range[backtest_idx + look_forward_window]
+                opt_start = decision_date - pd.Timedelta(days=look_back_window)
                 opt_regime = {
                     "name": "re-optimize",
                     "range": (
                         opt_start.strftime("%Y-%m-%d"),
-                        backtest_date.strftime("%Y-%m-%d"),
+                        decision_date.strftime("%Y-%m-%d"),
                     ),
                 }
                 opt_returns = utils.calculate_returns(
@@ -287,8 +291,8 @@ def run_rebalancing_side(
                     opt_returns, opt_params, opt_api_settings = provider(
                         returns_dict=opt_returns,
                         cvar_params=r.cvar_params,
-                        prices=r.price_data.loc[:backtest_date],
-                        date=backtest_date,
+                        prices=r.price_data.loc[:decision_date],
+                        date=decision_date,
                     )
                     total_forecast_time += provider.last_forecast_time
 
@@ -308,7 +312,7 @@ def run_rebalancing_side(
                 )
                 solve_time = solver_result["solve time"]
                 total_solve_time += solve_time
-                rebal_dates.append(_iso(backtest_date))
+                rebal_dates.append(_iso(decision_date))
 
             metric = float(reopt_metric) if reopt_metric is not None else None
             results_rows.append(

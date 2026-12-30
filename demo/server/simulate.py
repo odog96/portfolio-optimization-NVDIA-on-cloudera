@@ -99,7 +99,7 @@ def run_simulated_side(
             time.sleep(solve)
             solve_total += solve
             current = weights()
-            rebal_dates.append(seg[0].isoformat())
+            rebal_dates.append(seg[-1].isoformat())
         periods.append(
             {
                 "date": seg[0].isoformat(),
